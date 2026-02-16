@@ -1,23 +1,17 @@
-from dotenv import load_dotenv
-load_dotenv()
-
 import asyncio
 import os
 import logging
-import requests
 from typing import Optional
 
-from ocr import extract_pdf
-from redis_db import (
+from utils.ocr import extract_pdf
+from database.redis import (
     redis_client,
-    REDIS_HOST,
-    REDIS_PORT,
     set_processing_status,
     get_processing_status
 )
+from models.LLM_chatbot import reload_documents_context
 
 # ---------------- CONFIG GENERAL ----------------
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
 # Redis listener config
@@ -27,9 +21,6 @@ FILENAME_INDEX_KEY = "md:filename_to_id"
 POLLING_INTERVAL = 5
 LOCK_TIMEOUT = 600
 os.makedirs(OUTPUT_DIR, exist_ok=True)
-
-# Status listener config
-API_RELOAD_URL = os.getenv("RELOAD_URL", "http://localhost:8001/reload-docs")
 
 # ---------------- FUNCIONES REDIS LISTENER ----------------
 async def acquire_lock(lock_key: str, timeout: int) -> bool:
@@ -86,7 +77,7 @@ async def process_pdf_from_redis(file_id: str):
         await release_lock(lock_key)
 
 async def redis_listener():
-    logger.info(f"Starting Redis listener service. Connecting to Redis at {REDIS_HOST}:{REDIS_PORT}...")
+    logger.info(f"Starting Redis listener service...")
     while True:
         try:
             keys = await redis_client.keys(METADATA_KEY_PATTERN)
@@ -118,13 +109,13 @@ async def status_listener():
         try:
             current_status = await get_processing_status()
             if not last_status and current_status:
-                logger.info("Processing status changed to True. Notifying API to reload documents...")
+                logger.info("Processing status changed to True. Reloading documents...")
                 try:
-                    response = requests.post(API_RELOAD_URL)
-                    response.raise_for_status()
-                    logger.info(f"API notification successful: {response.json().get('message')}")
-                except requests.exceptions.RequestException as e:
-                    logger.error(f"Error al notificar a la API: {e}")
+                    # Direct call to the service function instead of HTTP request
+                    await reload_documents_context()
+                    logger.info(f"Documents reloaded successfully.")
+                except Exception as e:
+                    logger.error(f"Error reloading documents: {e}")
             
             last_status = current_status
             await asyncio.sleep(POLLING_INTERVAL)
@@ -132,15 +123,7 @@ async def status_listener():
             logger.error(f"Error in status listener loop: {e}")
             await asyncio.sleep(POLLING_INTERVAL)
 
-# ---------------- MAIN ----------------
-async def main():
-    await asyncio.gather(
-        redis_listener(),
-        status_listener()
-    )
-
-if __name__ == "__main__":
-    try:
-        asyncio.run(main())
-    except KeyboardInterrupt:
-        logger.info("Service stopped by user.")
+async def start_ocr_services():
+    """Helper to start both listeners as background tasks."""
+    asyncio.create_task(redis_listener())
+    asyncio.create_task(status_listener())

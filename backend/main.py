@@ -16,6 +16,8 @@ from routers.dashboard import router as dashboard_router
 # Directory where uploaded files will be stored
 UPLOAD_DIRECTORY = getenv("UPLOAD_DIRECTORY", "data")
 
+from services.ocr_service import start_ocr_services
+
 # Initialize the upload directory if it doesn't exist
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -26,6 +28,9 @@ async def lifespan(app: FastAPI):
     # Initialize resources here if needed
     Path(UPLOAD_DIRECTORY).mkdir(parents=True, exist_ok=True)
     print(f"Upload file: {UPLOAD_DIRECTORY}")
+
+    # Start OCR and Status listeners in the background
+    await start_ocr_services()
 
     yield  # This is where the application runs
 
