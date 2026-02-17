@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -34,23 +35,28 @@
     <!-- Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
-<body class="bg-gray-50 text-gray-900 dark:bg-darker dark:text-gray-100 font-sans min-h-screen transition-colors duration-300">
-    
+
+<body
+    class="bg-gray-50 text-gray-900 dark:bg-darker dark:text-gray-100 font-sans min-h-screen transition-colors duration-300">
+
     <div class="flex h-screen overflow-hidden">
         <!-- Sidebar -->
         <aside class="w-64 bg-white dark:bg-card border-r border-gray-200 dark:border-gray-800 flex flex-col z-20">
             <div class="p-6 border-b border-gray-200 dark:border-gray-800">
-                <h1 class="text-xl font-bold bg-gradient-to-r from-blue-500 to-indigo-600 bg-clip-text text-transparent">AI-Licitaciones</h1>
+                <h1
+                    class="text-xl font-bold bg-gradient-to-r from-blue-500 to-indigo-600 bg-clip-text text-transparent">
+                    AI-Tenders</h1>
             </div>
-            
+
             <nav class="flex-1 p-4 space-y-2 overflow-y-auto">
                 <div class="mb-6">
-                    <h3 class="text-xs uppercase text-gray-500 font-semibold mb-3 px-2">Archivos</h3>
+                    <h3 class="text-xs uppercase text-gray-500 font-semibold mb-3 px-2">Files</h3>
                     <div class="px-2 mb-4">
-                        <label for="file-upload" class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                        <label for="file-upload"
+                            class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
                             <div class="flex flex-col items-center justify-center pt-5 pb-6">
                                 <i class="fa-solid fa-cloud-arrow-up text-2xl text-gray-400 mb-2"></i>
-                                <p class="text-xs text-gray-500 dark:text-gray-400">PDFs aquí</p>
+                                <p class="text-xs text-gray-500 dark:text-gray-400">PDFs here</p>
                             </div>
                             <input id="file-upload" type="file" multiple accept=".pdf" class="hidden" />
                         </label>
@@ -59,27 +65,40 @@
                 </div>
 
                 <div>
-                    <h3 class="text-xs uppercase text-gray-500 font-semibold mb-3 px-2">Acciones</h3>
-                    <button id="btn-dashboard" class="w-full flex items-center space-x-3 px-3 py-2 rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400 font-medium transition-colors">
+                    <h3 class="text-xs uppercase text-gray-500 font-semibold mb-3 px-2">Actions</h3>
+                    <button id="btn-dashboard"
+                        class="w-full flex items-center space-x-3 px-3 py-2 rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400 font-medium transition-colors">
                         <i class="fa-solid fa-chart-line"></i>
                         <span>Dashboard</span>
                     </button>
-                    <button id="btn-chat" class="w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors mt-2">
+                    <button id="btn-chat"
+                        class="w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors mt-2">
                         <i class="fa-solid fa-comments"></i>
                         <span>Chat</span>
                     </button>
-                    <button id="btn-reset" class="w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors mt-2">
+                    <button id="btn-reset"
+                        class="w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors mt-2">
                         <i class="fa-solid fa-trash"></i>
-                        <span>Limpiar Chat</span>
+                        <span>Clear Chat</span>
                     </button>
                 </div>
-                
+
+                <div class="mt-6">
+                    <h3 class="text-xs uppercase text-gray-500 font-semibold mb-3 px-2">Settings</h3>
+                    <button id="theme-toggle"
+                        class="w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+                        <i id="theme-icon" class="fa-solid fa-moon"></i>
+                        <span id="theme-text">Dark Mode</span>
+                    </button>
+                </div>
+
                 <div class="mt-8">
-                     <h3 class="text-xs uppercase text-gray-500 font-semibold mb-3 px-2">Estado</h3>
-                     <div id="system-status" class="px-3 py-2 text-sm rounded-lg bg-gray-100 dark:bg-gray-800 flex items-center justify-between">
-                        <span>Sistema</span>
+                    <h3 class="text-xs uppercase text-gray-500 font-semibold mb-3 px-2">Status</h3>
+                    <div id="system-status"
+                        class="px-3 py-2 text-sm rounded-lg bg-gray-100 dark:bg-gray-800 flex items-center justify-between">
+                        <span>System</span>
                         <span class="status-indicator w-2 h-2 rounded-full bg-yellow-500"></span>
-                     </div>
+                    </div>
                 </div>
             </nav>
         </aside>
@@ -94,4 +113,5 @@
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script src="/static/app.js"></script>
 </body>
+
 </html>
