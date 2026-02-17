@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+}
+.dark ::-webkit-scrollbar-thumb {
+    background: #475569;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+    animation: fadeIn 0.4s ease-out forwards;
+}
+
+/* Markdown Styles */
+.prose h1, .prose h2, .prose h3 {
+    color: inherit;
+    font-weight: 600;
+    margin-top: 1em;
+    margin-bottom: 0.5em;
+}
+.prose ul {
+    list-style-type: disc;
+    padding-left: 1.5em;
+}
+.prose p {
+    margin-bottom: 0.75em;
+}
+
+/* Chat Bubbles */
+.chat-bubble-user {
+    background-color: #3B82F6; /* primary */
+    color: white;
+    border-radius: 18px 18px 0 18px;
+}
+.chat-bubble-assistant {
+    background-color: #f1f5f9;
+    color: #1e293b;
+    border-radius: 18px 18px 18px 0;
+}
+.dark .chat-bubble-assistant {
+    background-color: #1e293b; /* card */
+    color: #e2e8f0;
+}

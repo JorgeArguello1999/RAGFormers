@@ -2,8 +2,12 @@ from pathlib import Path
 from os import getenv
 from dotenv import load_dotenv
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+from fastapi.responses import HTMLResponse
+
 load_dotenv()
 
 from routers.upload import router as upload_router
@@ -43,7 +47,7 @@ app = FastAPI(
 
 origins = [
     "http://localhost",
-    "http://localhost:8501",
+    "http://localhost:8000",
 ]
 app.add_middleware(
     CORSMiddleware,
@@ -53,8 +57,18 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Mount Static Files
+app.mount("/static", StaticFiles(directory="static"), name="static")
+
+# Templates
+templates = Jinja2Templates(directory="templates")
+
+@app.get("/", response_class=HTMLResponse)
+async def read_root(request: Request):
+    return templates.TemplateResponse("index.html", {"request": request})
+
 # Routes
-app.include_router(home_router, prefix="/api/v1", tags=["Home"])
+# app.include_router(home_router, prefix="/api/v1", tags=["Home"]) # Replaced by root route
 app.include_router(upload_router, prefix="/api/v1", tags=["Files"])
 app.include_router(check_router, prefix="/api/v1", tags=["Data Check"])
 app.include_router(chat_router, prefix="/api/v1", tags=["LLM Chat"])
