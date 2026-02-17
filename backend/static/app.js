@@ -14,9 +14,40 @@ document.addEventListener('DOMContentLoaded', () => {
     const chatHistory = document.getElementById('chat-history');
     const loaderOverlay = document.getElementById('loader-overlay');
 
+    // Theme Elements
+    const themeToggle = document.getElementById('theme-toggle');
+    const themeIcon = document.getElementById('theme-icon');
+    const themeText = document.getElementById('theme-text');
+    const htmlElement = document.documentElement;
+
     // --- State ---
     let filesReady = false;
     let pollingInterval = null;
+
+    // --- Theme Logic ---
+    function setTheme(theme) {
+        if (theme === 'dark') {
+            htmlElement.classList.add('dark');
+            if (themeIcon) themeIcon.className = 'fa-solid fa-sun';
+            if (themeText) themeText.innerText = 'Light Mode';
+        } else {
+            htmlElement.classList.remove('dark');
+            if (themeIcon) themeIcon.className = 'fa-solid fa-moon';
+            if (themeText) themeText.innerText = 'Dark Mode';
+        }
+        localStorage.setItem('theme', theme);
+    }
+
+    // Initialize Theme
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    setTheme(savedTheme);
+
+    if (themeToggle) {
+        themeToggle.addEventListener('click', () => {
+            const isDark = htmlElement.classList.contains('dark');
+            setTheme(isDark ? 'light' : 'dark');
+        });
+    }
 
     // --- Navigation ---
     function switchView(viewName) {
