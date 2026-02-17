@@ -1,4 +1,6 @@
 import os
+from dotenv import load_dotenv
+load_dotenv()
 import redis.asyncio as redis
 from pathlib import Path
 from schemas.File import FileUploadError

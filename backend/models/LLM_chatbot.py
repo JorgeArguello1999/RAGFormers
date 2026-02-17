@@ -16,7 +16,7 @@ markdown_unido_global = None
 memory = MemorySaver()
 CONVERSATION_THREAD_ID = "conv_unica"
 config = {"configurable": {"thread_id": CONVERSATION_THREAD_ID}}
-model = init_chat_model("gpt-4o-mini", model_provider="openai", temperature=0)
+model = init_chat_model("gemini-1.5-flash", model_provider="google_genai", temperature=0)
 
 async def get_all_markdown_docs():
     """Obtiene todos los contenidos Markdown desde Redis y los concatena."""

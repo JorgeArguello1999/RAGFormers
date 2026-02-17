@@ -1,5 +1,7 @@
 import os
-api_key= os.environ["OPENAI_API_KEY"] 
+from dotenv import load_dotenv
+load_dotenv()
+api_key= os.environ["GOOGLE_API_KEY"] 
 
 # https://python.langchain.com/docs/tutorials/chatbot/
 import sys
@@ -21,7 +23,7 @@ from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 
 # from langchain_community.document_loaders import DirectoryLoader, PyPDFLoader, TextLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain_openai import ChatOpenAI  # <-- ChatGPT via LangChain
+from langchain_google_genai import ChatGoogleGenerativeAI  # <-- Google Gemini via LangChain
 # from langchain.chains.combine_documents import create_stuff_documents_chain
 # from langchain.chains import create_retrieval_chain
 from langchain_core.output_parsers import StrOutputParser
@@ -108,7 +110,7 @@ md_oferta_3 = cargar_md(os.path.join(f'data/outputs/LICO-GADM-O-2025-004-789456 
 #--------------------------------------------------------------------#
 
 ## análisis pliegos
-def llm_pliegos(model_name = 'gpt-4o-mini', model_provider = 'openai'):
+def llm_pliegos(model_name = 'gemini-1.5-flash', model_provider = 'google_genai'):
     workflow = StateGraph(state_schema=MessagesState)
     model = init_chat_model(model_name, model_provider= model_provider, temperature = 0)
     prompt_template = ChatPromptTemplate.from_messages(
@@ -148,7 +150,7 @@ def llm_pliegos(model_name = 'gpt-4o-mini', model_provider = 'openai'):
         continuar_conversacion = input('¿Desea continuar con la conversación usando LLM?')
 
 
-def llm_pliegos_vs_ley(model_name = 'gpt-4o-mini', model_provider = 'openai'):
+def llm_pliegos_vs_ley(model_name = 'gemini-1.5-flash', model_provider = 'google_genai'):
     workflow = StateGraph(state_schema=MessagesState)
     model = init_chat_model(model_name, model_provider= model_provider, temperature = 0)
     prompt_template = ChatPromptTemplate.from_messages(
@@ -187,7 +189,7 @@ def llm_pliegos_vs_ley(model_name = 'gpt-4o-mini', model_provider = 'openai'):
         print(output_i["messages"][-1].content)
         continuar_conversacion = input('¿Desea continuar con la conversación usando LLM?')
 
-def llm_pliegos_vs_contrato(model_name = 'gpt-4o-mini', model_provider = 'openai'):
+def llm_pliegos_vs_contrato(model_name = 'gemini-1.5-flash', model_provider = 'google_genai'):
     workflow = StateGraph(state_schema=MessagesState)
     model = init_chat_model(model_name, model_provider= model_provider, temperature = 0)
 
@@ -291,11 +293,11 @@ def evaluar_tema_documento(topic: str,
 
     context = select_context(topic, document_text, max_ctx_tokens=max_ctx_tokens)
 
-    llm = ChatOpenAI(
-        model="gpt-4o-mini",
+    llm = ChatGoogleGenerativeAI(
+        model="gemini-1.5-flash",
         temperature=0,
         max_tokens=max_output_tokens,
-        model_kwargs={"response_format": {"type": "json_object"}}
+        # model_kwargs={"response_format": {"type": "json_object"}} # Gemini handles JSON differently or via prompt
     )  # o "chatgpt-o4-nano"
     chain = prompt | llm | StrOutputParser()
 
@@ -379,8 +381,8 @@ def _safe_invoke_model(model, prompt_messages):
     return model.invoke(prompt_messages)
 
 def oferta_principal_vs_otras(
-        model_name='gpt-4o-mini',
-        model_provider='openai',
+        model_name='gemini-1.5-flash',
+        model_provider='google_genai',
         *,
         per_doc_ctx_tokens=1500,   # presupuesto por documento
         chunk_size=1200,

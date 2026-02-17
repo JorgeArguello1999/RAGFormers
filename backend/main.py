@@ -1,10 +1,9 @@
+from pathlib import Path
+from os import getenv
+from dotenv import load_dotenv
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-
-from dotenv import load_dotenv
-from pathlib import Path
-from os import getenv
 load_dotenv()
 
 from routers.upload import router as upload_router
