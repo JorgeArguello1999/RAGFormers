@@ -54,7 +54,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (viewName === 'dashboard') {
             viewDashboard.classList.remove('hidden');
             viewChat.classList.add('hidden');
-            pageTitle.innerText = 'Dashboard de Análisis';
+            pageTitle.innerText = 'Analysis Dashboard';
             btnDashboard.classList.add('bg-blue-50', 'text-blue-600', 'dark:bg-blue-900/30', 'dark:text-blue-400');
             btnDashboard.classList.remove('text-gray-600', 'dark:text-gray-400');
             btnChat.classList.remove('bg-blue-50', 'text-blue-600', 'dark:bg-blue-900/30', 'dark:text-blue-400');
@@ -63,7 +63,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
             viewDashboard.classList.add('hidden');
             viewChat.classList.remove('hidden');
-            pageTitle.innerText = 'Chat con Documentos';
+            pageTitle.innerText = 'Chat with Documents';
             btnChat.classList.add('bg-blue-50', 'text-blue-600', 'dark:bg-blue-900/30', 'dark:text-blue-400');
             btnChat.classList.remove('text-gray-600', 'dark:text-gray-400');
             btnDashboard.classList.remove('bg-blue-50', 'text-blue-600', 'dark:bg-blue-900/30', 'dark:text-blue-400');
@@ -76,7 +76,7 @@ document.addEventListener('DOMContentLoaded', () => {
     btnChat.addEventListener('click', () => switchView('chat'));
 
     // --- Utils ---
-    function showLoader(show, text = "Procesando...") {
+    function showLoader(show, text = "Processing...") {
         const loaderText = document.getElementById('loader-text');
         if (loaderText) loaderText.innerText = text;
         if (show) loaderOverlay.classList.remove('hidden');
@@ -98,9 +98,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (statusIndicator) {
                     statusIndicator.classList.remove('bg-yellow-500');
                     statusIndicator.classList.add('bg-green-500');
-                    // statusIndicator.parentElement is safe if structure is fixed
-                    const statusText = statusIndicator.parentElement.querySelector('span:last-child'); // Adjust selector as needed
-                    // statusText.innerText = "Listo"; // Need to be careful with structure
                 }
             } else {
                 filesReady = false;
@@ -127,12 +124,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.target.files.length === 0) return;
 
         const formData = new FormData();
-        // The API expects 'files' as key for list of files
         for (const file of e.target.files) {
             formData.append('files', file);
         }
 
-        showLoader(true, "Subiendo y procesando archivos...");
+        showLoader(true, "Uploading and processing files...");
         try {
             const response = await fetch('/api/v1/files/upload-pdfs', {
                 method: 'POST',
@@ -140,15 +136,15 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             if (response.ok) {
-                uploadStatus.innerText = "Subida exitosa. Procesando en segundo plano...";
+                uploadStatus.innerText = "Upload successful. Processing in background...";
                 uploadStatus.className = "mt-2 text-xs text-center text-green-500";
             } else {
                 const errData = await response.json();
-                throw new Error(errData.detail || 'Error en la subida');
+                throw new Error(errData.detail || 'Upload Error');
             }
         } catch (error) {
             console.error(error);
-            uploadStatus.innerText = "Error al subir archivos.";
+            uploadStatus.innerText = "Error uploading files.";
             uploadStatus.className = "mt-2 text-xs text-center text-red-500";
         } finally {
             showLoader(false);
@@ -158,7 +154,49 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- Dashboard Data ---
     async function fetchDashboardData() {
-        // Implementation similar to previous attempt, parsing JSON and filling DOM
+        if (!filesReady) return;
+
+        try {
+            const response = await fetch('/api/v1/llm/dashboard');
+            if (response.ok) {
+                const data = await response.json();
+                renderDashboard(data);
+            }
+        } catch (e) {
+            console.error("Dashboard fetch failed", e);
+        }
+    }
+
+    function renderDashboard(data) {
+        // Safe get utility
+        const get = (p, o) => p.reduce((xs, x) => (xs && xs[x]) ? xs[x] : null, o);
+
+        // KPI
+        const pres = get(['analisis_pliego', 'condiciones_economicas', 'presupuesto'], data);
+        document.getElementById('stat-presupuesto').innerText = pres ? `${pres.amount} ${pres.currency_code}` : 'N/A';
+
+        const plazos = get(['analisis_pliego', 'condiciones_legales', 'plazos'], data) || [];
+        const dur = plazos[0]?.normalized?.duration_days;
+        document.getElementById('stat-plazo').innerText = dur ? `${dur} days` : 'N/A';
+
+        const ant = get(['analisis_pliego', 'condiciones_economicas', 'anticipo'], data);
+        document.getElementById('stat-anticipo').innerText = ant ? `${ant.percentage}%` : 'N/A';
+
+        // Tech
+        const reqs = (get(['analisis_pliego', 'requisitos_tecnicos'], data) || [])[0] || {};
+
+        const matDiv = document.getElementById('list-materiales');
+        matDiv.innerHTML = (reqs.materiales && reqs.materiales.length)
+            ? `<ul class="list-disc pl-4 space-y-1 mt-2">${reqs.materiales.map(m => `<li>${m}</li>`).join('')}</ul>`
+            : '<span class="text-gray-400 italic">No data</span>';
+
+        const procDiv = document.getElementById('list-procesos');
+        procDiv.innerHTML = (reqs.procesos && reqs.procesos.length)
+            ? `<ul class="list-disc pl-4 space-y-1 mt-2">${reqs.procesos.map(p => `<li>${p}</li>`).join('')}</ul>`
+            : '<span class="text-gray-400 italic">No data</span>';
+
+        // Alerts
+        //  (simplified)
     }
 
     // --- Chat ---
