@@ -52,7 +52,7 @@
                         class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-blue-500/30">
                         <i class="fa-solid fa-robot text-xl"></i>
                     </div>
-                    <span class="text-xl font-bold text-gradient">AI-Tenders</span>
+                    <span class="text-xl font-bold text-gradient">RagFormers</span>
                 </div>
             </div>
 
@@ -121,7 +121,7 @@
                         </div>
                         <span class="text-xs font-semibold text-gray-500 dark:text-gray-400">System Ready</span>
                     </div>
-                    <span class="text-[10px] text-gray-400">v1.0</span>
+                    <span class="text-[10px] text-gray-400">v1.1</span>
                 </div>
             </div>
         </aside>
@@ -129,6 +129,67 @@
         <!-- Main Content -->
         <main class="flex-1 flex flex-col relative overflow-hidden bg-white/50 dark:bg-gray-900/50">
             {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <!-- Floating Chat Widget -->
+    <div class="fixed bottom-6 right-6 z-50 flex flex-col items-end space-y-4">
+        <!-- Mini Chat Window -->
+        <div id="chat-widget"
+            class="hidden w-80 h-96 bg-white dark:bg-[#1e293b] rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 flex flex-col overflow-hidden transition-all duration-300 transform origin-bottom-right">
+            <!-- Header -->
+            <div class="bg-blue-600 p-4 flex items-center justify-between text-white">
+                <div class="flex items-center space-x-2">
+                    <div class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></div>
+                    <span class="font-semibold text-sm">RagFormers Assistant</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button id="widget-expand" class="hover:text-gray-200 transition-colors"
+                        title="Expand to Full Screen">
+                        <i class="fa-solid fa-expand"></i>
+                    </button>
+                    <button id="widget-close" class="hover:text-gray-200 transition-colors" title="Close">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Messages -->
+            <div id="widget-messages" class="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50 dark:bg-[#0f1117]">
+                <div class="text-center text-xs text-gray-400 my-4">Today</div>
+                <!-- Intro -->
+                <div class="flex items-start">
+                    <div
+                        class="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center mr-2 flex-shrink-0">
+                        <i class="fa-solid fa-robot text-blue-500 text-xs"></i>
+                    </div>
+                    <div
+                        class="bg-white dark:bg-gray-800 p-3 rounded-2xl rounded-tl-none shadow-sm text-xs text-gray-600 dark:text-gray-300">
+                        Hi! I'm RagFormers. How can I help with your documents?
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input -->
+            <div class="p-3 bg-white dark:bg-[#1e293b] border-t border-gray-200 dark:border-gray-700">
+                <div class="flex items-center bg-gray-100 dark:bg-gray-800 rounded-full px-3 py-1">
+                    <input type="text" id="widget-input"
+                        class="flex-1 bg-transparent border-none focus:ring-0 text-gray-800 dark:text-gray-100 text-sm placeholder-gray-400"
+                        placeholder="Type a message...">
+                    <button id="widget-send" class="text-blue-500 hover:text-blue-600 transition-colors p-2">
+                        <i class="fa-solid fa-paper-plane text-sm"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- FAB -->
+        <button id="chat-fab"
+            class="w-14 h-14 bg-blue-600 hover:bg-blue-700 text-white rounded-full shadow-lg shadow-blue-500/40 flex items-center justify-center transition-all duration-300 transform hover:scale-110 active:scale-95 group">
+            <i class="fa-solid fa-comment-dots text-2xl group-hover:animate-bounce"></i>
+            <span
+                class="absolute -top-1 -right-1 w-4 h-4 bg-red-500 border-2 border-white dark:border-gray-900 rounded-full"></span>
+        </button>
     </div>
 
     <!-- Scripts -->
