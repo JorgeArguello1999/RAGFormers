@@ -414,4 +414,113 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
+    // --- Chat Widget Logic ---
+    const chatWidget = document.getElementById('chat-widget');
+    const chatFab = document.getElementById('chat-fab');
+    const widgetClose = document.getElementById('widget-close');
+    const widgetExpand = document.getElementById('widget-expand');
+    const widgetInput = document.getElementById('widget-input');
+    const widgetSend = document.getElementById('widget-send');
+    const widgetMessages = document.getElementById('widget-messages');
+
+    if (chatFab) {
+        chatFab.addEventListener('click', () => {
+            chatWidget.classList.remove('hidden');
+            chatFab.classList.add('hidden');
+            setTimeout(() => widgetInput.focus(), 100);
+        });
+    }
+
+    if (widgetClose) {
+        widgetClose.addEventListener('click', () => {
+            chatWidget.classList.add('hidden');
+            chatFab.classList.remove('hidden');
+        });
+    }
+
+    if (widgetExpand) {
+        widgetExpand.addEventListener('click', () => {
+            chatWidget.classList.add('hidden');
+            chatFab.classList.remove('hidden');
+            switchView('chat');
+        });
+    }
+
+    async function sendWidgetMessage() {
+        const text = widgetInput.value.trim();
+        if (!text) return;
+
+        // Add to Widget
+        const userDiv = document.createElement('div');
+        userDiv.className = "flex justify-end";
+        userDiv.innerHTML = `<div class="bg-blue-600 text-white p-2 rounded-2xl rounded-tr-none max-w-[85%] text-xs">${text}</div>`;
+        widgetMessages.appendChild(userDiv);
+
+        // Add to Main Chat History as well (Sync)
+        const mainUserDiv = document.createElement('div');
+        mainUserDiv.className = "flex w-full justify-end mb-4 animate-fade-in";
+        mainUserDiv.innerHTML = `<div class="message-user bg-blue-600 text-white p-4 max-w-[80%] shadow-md"><p class="text-sm">${text}</p></div>`;
+        chatHistory.appendChild(mainUserDiv);
+
+        widgetInput.value = '';
+        widgetMessages.scrollTop = widgetMessages.scrollHeight;
+        scrollToBottom(); // Scroll main chat too
+
+        // Fetch Response
+        try {
+            // Widget Typing Indicator
+            const typingDiv = document.createElement('div');
+            typingDiv.id = 'widget-typing';
+            typingDiv.className = 'flex justify-start';
+            typingDiv.innerHTML = `
+                <div class="bg-gray-200 dark:bg-gray-700 p-2 rounded-2xl rounded-tl-none flex space-x-1">
+                    <div class="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce"></div>
+                    <div class="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce delay-75"></div>
+                    <div class="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce delay-150"></div>
+                </div>`;
+            widgetMessages.appendChild(typingDiv);
+            widgetMessages.scrollTop = widgetMessages.scrollHeight;
+
+            const response = await fetch('/api/v1/llm/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: text })
+            });
+            const data = await response.json();
+
+            // Remove Widget Typing
+            const typingEl = document.getElementById('widget-typing');
+            if (typingEl) typingEl.remove();
+
+            // Add Assistant Message to Widget
+            const botDiv = document.createElement('div');
+            botDiv.className = "flex justify-start";
+            botDiv.innerHTML = `<div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200 p-2 rounded-2xl rounded-tl-none max-w-[85%] text-xs shadow-sm">${data.response}</div>`;
+            widgetMessages.appendChild(botDiv);
+            widgetMessages.scrollTop = widgetMessages.scrollHeight;
+
+            // Add Assistant Message to Main Chat (Sync)
+            const mainBotDiv = document.createElement('div');
+            mainBotDiv.className = "flex w-full justify-start mb-4 animate-fade-in";
+            mainBotDiv.innerHTML = `<div class="message-bot bg-white dark:bg-card text-gray-800 dark:text-gray-200 p-4 max-w-[80%] border border-gray-100 dark:border-gray-700 shadow-md prose prose-sm dark:prose-invert">${marked.parse(data.response)}</div>`;
+            chatHistory.appendChild(mainBotDiv);
+
+        } catch (e) {
+            console.error(e);
+            const typingEl = document.getElementById('widget-typing');
+            if (typingEl) typingEl.remove();
+        } finally {
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
+    }
+
+    if (widgetSend) {
+        widgetSend.addEventListener('click', sendWidgetMessage);
+    }
+    if (widgetInput) {
+        widgetInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendWidgetMessage();
+        });
+    }
+
 });
