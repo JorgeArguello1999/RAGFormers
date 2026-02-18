@@ -4,12 +4,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}AI-Licitaciones{% endblock %}</title>
+    <title>{% block title %}AI-Tenders{% endblock %}</title>
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Tailwind CSS (using CDN for simplicity in this migration) -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -17,14 +18,14 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
                     },
                     colors: {
-                        primary: '#3B82F6',
-                        secondary: '#10B981',
-                        dark: '#0F172A',
-                        darker: '#020617',
-                        card: '#1E293B',
+                        primary: {
+                            50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 300: '#93c5fd', 400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8', 800: '#1e40af', 900: '#1e3a8a', 950: '#172554',
+                        },
+                        dark: '#0f172a',
+                        card: '#1e293b',
                     }
                 }
             }
@@ -34,79 +35,100 @@
     <link rel="stylesheet" href="/static/styles.css">
     <!-- Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
 <body
     class="bg-gray-50 text-gray-900 dark:bg-darker dark:text-gray-100 font-sans min-h-screen transition-colors duration-300">
 
-    <div class="flex h-screen overflow-hidden">
+    <div class="flex h-screen overflow-hidden bg-gray-50 dark:bg-[#0f1117]">
         <!-- Sidebar -->
-        <aside class="w-64 bg-white dark:bg-card border-r border-gray-200 dark:border-gray-800 flex flex-col z-20">
+        <aside
+            class="w-72 bg-white/80 dark:bg-[#161b22]/80 backdrop-blur-xl border-r border-gray-200 dark:border-gray-800 flex flex-col z-20 shadow-xl transition-all duration-300">
             <div class="p-6 border-b border-gray-200 dark:border-gray-800">
-                <h1
-                    class="text-xl font-bold bg-gradient-to-r from-blue-500 to-indigo-600 bg-clip-text text-transparent">
-                    AI-Tenders</h1>
+                <div class="flex items-center space-x-3">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-blue-500/30">
+                        <i class="fa-solid fa-robot text-xl"></i>
+                    </div>
+                    <span class="text-xl font-bold text-gradient">AI-Tenders</span>
+                </div>
             </div>
 
-            <nav class="flex-1 p-4 space-y-2 overflow-y-auto">
-                <div class="mb-6">
-                    <h3 class="text-xs uppercase text-gray-500 font-semibold mb-3 px-2">Files</h3>
-                    <div class="px-2 mb-4">
+            <nav class="flex-1 p-4 space-y-6 overflow-y-auto">
+                <!-- Upload Section -->
+                <div>
+                    <h3 class="text-xs uppercase tracking-wider text-gray-400 font-bold mb-4 px-2">Documents</h3>
+                    <div class="px-2">
                         <label for="file-upload"
-                            class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                            class="group flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-2xl cursor-pointer bg-gray-50/50 dark:bg-gray-800/30 hover:bg-blue-50 dark:hover:bg-blue-900/10 hover:border-blue-400 dark:hover:border-blue-500 transition-all duration-300">
                             <div class="flex flex-col items-center justify-center pt-5 pb-6">
-                                <i class="fa-solid fa-cloud-arrow-up text-2xl text-gray-400 mb-2"></i>
-                                <p class="text-xs text-gray-500 dark:text-gray-400">PDFs here</p>
+                                <i
+                                    class="fa-solid fa-cloud-arrow-up text-3xl text-gray-400 group-hover:text-blue-500 transition-colors mb-3"></i>
+                                <p
+                                    class="text-xs font-medium text-gray-500 dark:text-gray-400 group-hover:text-blue-500">
+                                    Drop PDF here</p>
                             </div>
                             <input id="file-upload" type="file" multiple accept=".pdf" class="hidden" />
                         </label>
-                        <div id="upload-status" class="mt-2 text-xs text-center text-gray-500 h-4"></div>
+                        <div id="upload-status" class="mt-2 text-xs text-center font-medium h-4 transition-colors">
+                        </div>
                     </div>
                 </div>
 
+                <!-- Apps -->
                 <div>
-                    <h3 class="text-xs uppercase text-gray-500 font-semibold mb-3 px-2">Actions</h3>
-                    <button id="btn-dashboard"
-                        class="w-full flex items-center space-x-3 px-3 py-2 rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400 font-medium transition-colors">
-                        <i class="fa-solid fa-chart-line"></i>
-                        <span>Dashboard</span>
-                    </button>
-                    <button id="btn-chat"
-                        class="w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors mt-2">
-                        <i class="fa-solid fa-comments"></i>
-                        <span>Chat</span>
-                    </button>
-                    <button id="btn-reset"
-                        class="w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors mt-2">
-                        <i class="fa-solid fa-trash"></i>
-                        <span>Clear Chat</span>
-                    </button>
+                    <h3 class="text-xs uppercase tracking-wider text-gray-400 font-bold mb-3 px-2">Workspace</h3>
+                    <div class="space-y-1">
+                        <button id="btn-dashboard"
+                            class="w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 group bg-blue-50/80 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400 font-semibold shadow-sm">
+                            <i class="fa-solid fa-chart-pie w-5"></i>
+                            <span>Dashboard</span>
+                        </button>
+                        <button id="btn-chat"
+                            class="w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-600 dark:text-gray-400 hover:bg-white dark:hover:bg-gray-800 hover:shadow-md transition-all duration-200 group">
+                            <i class="fa-solid fa-comments w-5 group-hover:text-indigo-500 transition-colors"></i>
+                            <span>AI Chat</span>
+                        </button>
+                    </div>
                 </div>
 
-                <div class="mt-6">
-                    <h3 class="text-xs uppercase text-gray-500 font-semibold mb-3 px-2">Settings</h3>
-                    <button id="theme-toggle"
-                        class="w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
-                        <i id="theme-icon" class="fa-solid fa-moon"></i>
-                        <span id="theme-text">Dark Mode</span>
-                    </button>
-                </div>
-
-                <div class="mt-8">
-                    <h3 class="text-xs uppercase text-gray-500 font-semibold mb-3 px-2">Status</h3>
-                    <div id="system-status"
-                        class="px-3 py-2 text-sm rounded-lg bg-gray-100 dark:bg-gray-800 flex items-center justify-between">
-                        <span>System</span>
-                        <span class="status-indicator w-2 h-2 rounded-full bg-yellow-500"></span>
+                <!-- Utilities -->
+                <div>
+                    <h3 class="text-xs uppercase tracking-wider text-gray-400 font-bold mb-3 px-2">Utilities</h3>
+                    <div class="space-y-1">
+                        <button id="btn-reset"
+                            class="w-full flex items-center space-x-3 px-4 py-2.5 rounded-xl text-gray-600 dark:text-gray-400 hover:bg-red-50 dark:hover:bg-red-900/10 hover:text-red-500 transition-all duration-200">
+                            <i class="fa-solid fa-trash-can w-5"></i>
+                            <span>Clear Conversation</span>
+                        </button>
+                        <button id="theme-toggle"
+                            class="w-full flex items-center space-x-3 px-4 py-2.5 rounded-xl text-gray-600 dark:text-gray-400 hover:bg-white dark:hover:bg-gray-800 hover:shadow-sm transition-all duration-200">
+                            <i id="theme-icon" class="fa-solid fa-moon w-5"></i>
+                            <span id="theme-text">Dark Mode</span>
+                        </button>
                     </div>
                 </div>
             </nav>
+
+            <!-- Footer Status -->
+            <div class="p-4 border-t border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/50">
+                <div class="flex items-center justify-between px-2">
+                    <div class="flex items-center space-x-2">
+                        <div
+                            class="status-indicator w-2.5 h-2.5 rounded-full bg-yellow-500 animate-pulse shadow-[0_0_8px_rgba(234,179,8,0.6)]">
+                        </div>
+                        <span class="text-xs font-semibold text-gray-500 dark:text-gray-400">System Ready</span>
+                    </div>
+                    <span class="text-[10px] text-gray-400">v1.0</span>
+                </div>
+            </div>
         </aside>
 
         <!-- Main Content -->
         <main class="flex-1 flex flex-col relative overflow-hidden bg-white/50 dark:bg-gray-900/50">
             {% block content %}{% endblock %}
-        </main>
     </div>
 
     <!-- Scripts -->

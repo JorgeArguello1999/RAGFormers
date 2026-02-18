@@ -49,25 +49,90 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // --- Charts ---
+    let budgetChartInstance = null;
+    let complianceChartInstance = null;
+
+    function initCharts() {
+        const budgetCtx = document.getElementById('budgetChart');
+        const complianceCtx = document.getElementById('complianceChart');
+
+        if (budgetCtx) {
+            Chart.defaults.color = htmlElement.classList.contains('dark') ? '#94a3b8' : '#64748b';
+            Chart.defaults.font.family = '"Plus Jakarta Sans", sans-serif';
+
+            budgetChartInstance = new Chart(budgetCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Materials', 'Labor', 'Equipment', 'Overhead'],
+                    datasets: [{
+                        data: [40, 30, 20, 10], // Placeholder
+                        backgroundColor: ['#3b82f6', '#8b5cf6', '#10b981', '#f59e0b'],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'right' }
+                    }
+                }
+            });
+        }
+
+        if (complianceCtx) {
+            complianceChartInstance = new Chart(complianceCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Technical', 'Legal', 'Financial', 'Safety'],
+                    datasets: [{
+                        label: 'Compliance Score',
+                        data: [75, 90, 60, 85], // Placeholder
+                        backgroundColor: '#3b82f6',
+                        borderRadius: 8,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, max: 100 }
+                    }
+                }
+            });
+        }
+    }
+
+    // Call initCharts when view switches to dashboard or on load
+    if (!viewDashboard.classList.contains('hidden')) {
+        setTimeout(initCharts, 100);
+    }
+
     // --- Navigation ---
     function switchView(viewName) {
         if (viewName === 'dashboard') {
             viewDashboard.classList.remove('hidden');
             viewChat.classList.add('hidden');
             pageTitle.innerText = 'Analysis Dashboard';
-            btnDashboard.classList.add('bg-blue-50', 'text-blue-600', 'dark:bg-blue-900/30', 'dark:text-blue-400');
-            btnDashboard.classList.remove('text-gray-600', 'dark:text-gray-400');
-            btnChat.classList.remove('bg-blue-50', 'text-blue-600', 'dark:bg-blue-900/30', 'dark:text-blue-400');
-            btnChat.classList.add('text-gray-600', 'dark:text-gray-400');
+
+            // Update active states
+            btnDashboard.className = 'w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 group bg-blue-50/80 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400 font-semibold shadow-sm';
+            btnChat.className = 'w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-600 dark:text-gray-400 hover:bg-white dark:hover:bg-gray-800 hover:shadow-md transition-all duration-200 group';
+
             if (filesReady) fetchDashboardData();
+            if (!budgetChartInstance) setTimeout(initCharts, 100);
+
         } else {
             viewDashboard.classList.add('hidden');
             viewChat.classList.remove('hidden');
             pageTitle.innerText = 'Chat with Documents';
-            btnChat.classList.add('bg-blue-50', 'text-blue-600', 'dark:bg-blue-900/30', 'dark:text-blue-400');
-            btnChat.classList.remove('text-gray-600', 'dark:text-gray-400');
-            btnDashboard.classList.remove('bg-blue-50', 'text-blue-600', 'dark:bg-blue-900/30', 'dark:text-blue-400');
-            btnDashboard.classList.add('text-gray-600', 'dark:text-gray-400');
+
+            // Update active states
+            btnChat.className = 'w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 group bg-blue-50/80 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400 font-semibold shadow-sm';
+            btnDashboard.className = 'w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-600 dark:text-gray-400 hover:bg-white dark:hover:bg-gray-800 hover:shadow-md transition-all duration-200 group';
+
             scrollToBottom();
         }
     }
@@ -136,8 +201,8 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             if (response.ok) {
-                uploadStatus.innerText = "Upload successful. Processing in background...";
-                uploadStatus.className = "mt-2 text-xs text-center text-green-500";
+                uploadStatus.innerText = "Processing in background...";
+                uploadStatus.className = "mt-2 text-xs text-center text-green-500 font-medium";
             } else {
                 const errData = await response.json();
                 throw new Error(errData.detail || 'Upload Error');
@@ -145,7 +210,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (error) {
             console.error(error);
             uploadStatus.innerText = "Error uploading files.";
-            uploadStatus.className = "mt-2 text-xs text-center text-red-500";
+            uploadStatus.className = "mt-2 text-xs text-center text-red-500 font-medium";
         } finally {
             showLoader(false);
             fileInput.value = '';
@@ -161,6 +226,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (response.ok) {
                 const data = await response.json();
                 renderDashboard(data);
+                updateCharts(data);
             }
         } catch (e) {
             console.error("Dashboard fetch failed", e);
@@ -173,11 +239,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // KPI
         const pres = get(['analisis_pliego', 'condiciones_economicas', 'presupuesto'], data);
-        document.getElementById('stat-presupuesto').innerText = pres ? `${pres.amount} ${pres.currency_code}` : 'N/A';
+        document.getElementById('stat-presupuesto').innerHTML = pres ? `${pres.amount} <span class="text-sm text-gray-400 font-normal">${pres.currency_code}</span>` : 'N/A';
 
         const plazos = get(['analisis_pliego', 'condiciones_legales', 'plazos'], data) || [];
         const dur = plazos[0]?.normalized?.duration_days;
-        document.getElementById('stat-plazo').innerText = dur ? `${dur} days` : 'N/A';
+        document.getElementById('stat-plazo').innerText = dur ? `${dur} Days` : 'N/A';
 
         const ant = get(['analisis_pliego', 'condiciones_economicas', 'anticipo'], data);
         document.getElementById('stat-anticipo').innerText = ant ? `${ant.percentage}%` : 'N/A';
@@ -187,16 +253,83 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const matDiv = document.getElementById('list-materiales');
         matDiv.innerHTML = (reqs.materiales && reqs.materiales.length)
-            ? `<ul class="list-disc pl-4 space-y-1 mt-2">${reqs.materiales.map(m => `<li>${m}</li>`).join('')}</ul>`
+            ? `<ul class="space-y-2">${reqs.materiales.map(m => `<li class="flex items-start"><span class="w-1.5 h-1.5 rounded-full bg-blue-400 mt-1.5 mr-2 flex-shrink-0"></span><span>${m}</span></li>`).join('')}</ul>`
             : '<span class="text-gray-400 italic">No data</span>';
 
         const procDiv = document.getElementById('list-procesos');
         procDiv.innerHTML = (reqs.procesos && reqs.procesos.length)
-            ? `<ul class="list-disc pl-4 space-y-1 mt-2">${reqs.procesos.map(p => `<li>${p}</li>`).join('')}</ul>`
+            ? `<ul class="space-y-2">${reqs.procesos.map(p => `<li class="flex items-start"><span class="w-1.5 h-1.5 rounded-full bg-purple-400 mt-1.5 mr-2 flex-shrink-0"></span><span>${p}</span></li>`).join('')}</ul>`
             : '<span class="text-gray-400 italic">No data</span>';
 
         // Alerts
-        //  (simplified)
+        const alerts = get(['analisis_pliego', 'alertas_riesgos'], data) || [];
+        const alertsContainer = document.getElementById('alerts-container');
+        if (alerts && alerts.length > 0) {
+            alertsContainer.innerHTML = alerts.map(a => `
+                <div class="flex items-start p-3 bg-orange-50 dark:bg-orange-900/10 rounded-xl border border-orange-100 dark:border-orange-900/30">
+                    <div class="p-2 bg-orange-100 dark:bg-orange-900/30 rounded-full mr-3 text-orange-600">
+                             <i class="fa-solid fa-triangle-exclamation text-xs"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-800 dark:text-gray-200 font-medium">${a.descripcion || 'Risk detected'}</p>
+                        <p class="text-xs text-gray-500 mt-1">Severity: ${a.nivel_riesgo || 'Medium'}</p>
+                    </div>
+                </div>
+             `).join('');
+        } else {
+            alertsContainer.innerHTML = `
+                <div class="flex items-center p-3 bg-green-50 dark:bg-green-900/10 rounded-xl border border-green-100 dark:border-green-900/30">
+                        <div class="p-2 bg-green-100 dark:bg-green-900/30 rounded-full mr-3 text-green-600">
+                             <i class="fa-solid fa-check text-xs"></i>
+                        </div>
+                        <p class="text-sm text-green-800 dark:text-green-300 font-medium">No critical risks detected.</p>
+                </div>
+             `;
+        }
+
+        // Missing
+        const missing = get(['analisis_pliego', 'clausulas_faltantes'], data) || [];
+        const missingTable = document.getElementById('table-faltantes');
+        if (missing && missing.length > 0) {
+            missingTable.innerHTML = missing.map(m => `
+                <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+                    <td class="px-6 py-4 text-gray-800 dark:text-gray-200 font-medium">${m.clausula || 'Unknown'}</td>
+                    <td class="px-6 py-4">
+                        <span class="px-2 py-1 rounded-full bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400 text-xs font-semibold">Missing</span>
+                    </td>
+                </tr>
+             `).join('');
+        } else {
+            missingTable.innerHTML = `
+                <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+                    <td class="px-6 py-4 text-gray-500 dark:text-gray-400" colspan="2">No missing clauses detected.</td>
+                </tr>
+              `;
+        }
+    }
+
+    function updateCharts(data) {
+        const get = (p, o) => p.reduce((xs, x) => (xs && xs[x]) ? xs[x] : null, o);
+
+        // Update Budget Chart
+        if (budgetChartInstance) {
+            const budgetBreakdown = get(['analisis_pliego', 'condiciones_economicas', 'desglose_presupuesto'], data);
+            if (budgetBreakdown && Object.keys(budgetBreakdown).length > 0) {
+                budgetChartInstance.data.labels = Object.keys(budgetBreakdown);
+                budgetChartInstance.data.datasets[0].data = Object.values(budgetBreakdown);
+                budgetChartInstance.update();
+            }
+        }
+
+        // Update Compliance Chart
+        if (complianceChartInstance) {
+            const complianceScores = get(['analisis_pliego', 'cumplimiento_normativo'], data);
+            if (complianceScores && Object.keys(complianceScores).length > 0) {
+                complianceChartInstance.data.labels = Object.keys(complianceScores);
+                complianceChartInstance.data.datasets[0].data = Object.values(complianceScores);
+                complianceChartInstance.update();
+            }
+        }
     }
 
     // --- Chat ---
@@ -206,8 +339,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Add User Message
         const userDiv = document.createElement('div');
-        userDiv.className = "flex w-full justify-end mb-4";
-        userDiv.innerHTML = `<div class="bg-blue-500 text-white p-3 rounded-l-xl rounded-tr-xl max-w-[80%]">${text}</div>`;
+        userDiv.className = "flex w-full justify-end mb-4 animate-fade-in";
+        userDiv.innerHTML = `<div class="message-user bg-blue-600 text-white p-4 max-w-[80%] shadow-md"><p class="text-sm">${text}</p></div>`;
         chatHistory.appendChild(userDiv);
 
         chatInput.value = '';
@@ -215,6 +348,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Fetch Response
         try {
+            // Typing Indicator
+            const typingDiv = document.createElement('div');
+            typingDiv.id = 'typing-indicator';
+            typingDiv.className = 'flex w-full justify-start mb-4 animate-fade-in';
+            typingDiv.innerHTML = `
+                <div class="message-bot bg-white dark:bg-card border border-gray-100 dark:border-gray-700 p-4 shadow-md">
+                    <div class="loader-dots relative w-12 h-3">
+                        <div class="absolute top-0 w-2 h-2 rounded-full bg-gray-400"></div>
+                        <div class="absolute top-0 w-2 h-2 rounded-full bg-gray-400"></div>
+                        <div class="absolute top-0 w-2 h-2 rounded-full bg-gray-400"></div>
+                        <div class="absolute top-0 w-2 h-2 rounded-full bg-gray-400"></div>
+                    </div>
+                </div>`;
+            chatHistory.appendChild(typingDiv);
+            scrollToBottom();
+
             const response = await fetch('/api/v1/llm/chat', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -222,14 +371,18 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             const data = await response.json();
 
+            // Remove Typing Indicator
+            document.getElementById('typing-indicator').remove();
+
             // Add Assistant Message
             const botDiv = document.createElement('div');
-            botDiv.className = "flex w-full justify-start mb-4";
-            botDiv.innerHTML = `<div class="bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200 p-3 rounded-r-xl rounded-tl-xl max-w-[80%] prose dark:prose-invert">${marked.parse(data.response)}</div>`;
+            botDiv.className = "flex w-full justify-start mb-4 animate-fade-in";
+            botDiv.innerHTML = `<div class="message-bot bg-white dark:bg-card text-gray-800 dark:text-gray-200 p-4 max-w-[80%] border border-gray-100 dark:border-gray-700 shadow-md prose prose-sm dark:prose-invert">${marked.parse(data.response)}</div>`;
             chatHistory.appendChild(botDiv);
 
         } catch (e) {
             console.error(e);
+            if (document.getElementById('typing-indicator')) document.getElementById('typing-indicator').remove();
         } finally {
             scrollToBottom();
         }
@@ -245,4 +398,20 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    if (btnReset) {
+        btnReset.addEventListener('click', async () => {
+            if (confirm('Clear chat history?')) {
+                await fetch('/api/v1/llm/chat/reset', { method: 'POST' });
+                chatHistory.innerHTML = `
+                <div class="flex flex-col items-center justify-center h-full text-gray-400 dark:text-gray-600">
+                    <div class="w-24 h-24 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mb-6 shadow-inner">
+                        <i class="fa-solid fa-robot text-4xl text-blue-500/50"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">AI Agent Ready</h3>
+                    <p class="text-sm">Ask anything about the tender documents.</p>
+                </div>
+                `;
+            }
+        });
+    }
 });
